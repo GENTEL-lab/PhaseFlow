@@ -189,6 +189,8 @@ useful as a project entry point; detailed provenance remains in
 - [Public Resources](#public-resources)
 - [Quick Start](#quick-start)
 - [Installation](#installation)
+- [System Requirements and Verified Environment](#system-requirements-and-verified-environment)
+- [Demo and Expected Output](#demo-and-expected-output)
 - [Repository Layout](#repository-layout)
 - [Models And Datasets](#models-and-datasets)
 - [Short-Peptide Usage](#short-peptide-usage)
@@ -210,7 +212,7 @@ useful as a project entry point; detailed provenance remains in
 
 | Resource | Link | Purpose |
 | --- | --- | --- |
-| Source code | [GitHub: kevinhyj/PhaseFlow](https://github.com/kevinhyj/PhaseFlow) | Installation, workflows, configurations, and documentation |
+| Source code | [GitHub: GENTEL-lab/PhaseFlow](https://github.com/GENTEL-lab/PhaseFlow) | Installation, workflows, configurations, and documentation |
 | Unified checkpoint | [Hugging Face: GENTEL-Lab/PhaseFlow](https://huggingface.co/GENTEL-Lab/PhaseFlow) | Combined peptide, full-protein, and DPR runtime weights |
 | Training data | [Hugging Face: GENTEL-Lab/OpenPhase](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase) | Public peptide, LLPS, and DPR research-data packages |
 | Online demo | [phaseflow.bio](http://phaseflow.bio/) | Interactive PhaseFlow usage |
@@ -220,7 +222,7 @@ useful as a project entry point; detailed provenance remains in
 Install the source package:
 
 ```bash
-git clone <your-phaseflow-repo-url>
+git clone https://github.com/GENTEL-lab/PhaseFlow.git
 cd PhaseFlow
 conda env create -f environment.yml
 conda activate phaseflow
@@ -228,10 +230,22 @@ python -m pip install -e .
 python -c "import phaseflow; print(phaseflow.__version__)"
 ```
 
-Download the public training data and the combined runtime checkpoint:
+Check the installation without downloading data or pretrained weights:
 
 ```bash
-huggingface-cli download GENTEL-Lab/OpenPhase \
+OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" python -m unittest discover \
+  -s tests/peptide -p test_phaseflow_smoke.py -v
+```
+
+Expected result: three tests pass with `OK`, with no skipped tests. This checks
+tokenization and small-model initialization, not pretrained prediction accuracy.
+
+Download the training data and combined runtime checkpoint (repository access
+is required):
+
+```bash
+python -m pip install huggingface_hub
+hf download GENTEL-Lab/OpenPhase \
   --repo-type dataset \
   --local-dir artifacts/data/peptide
 
@@ -239,11 +253,14 @@ hf download GENTEL-Lab/PhaseFlow PhaseFlow.pt \
   --local-dir artifacts/models
 ```
 
+Use the downloaded `artifacts/models/PhaseFlow.pt` directly in the peptide
+inference commands below; a separate peptide checkpoint download is not needed.
+
 Run peptide sequence-to-phase inference:
 
 ```bash
 bash scripts/peptide/infer.sh \
-  artifacts/models/peptide/best_model.pt \
+  artifacts/models/PhaseFlow.pt \
   examples/sequences.txt \
   artifacts/results/peptide/predicted_phases.csv \
   0
@@ -251,10 +268,9 @@ bash scripts/peptide/infer.sh \
 
 The training data are hosted at
 [`GENTEL-Lab/OpenPhase`](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase).
-The [combined PhaseFlow runtime checkpoint](https://huggingface.co/GENTEL-Lab/PhaseFlow)
-contains peptide, full-protein, and DPR weights. It is intended for the
-combined runtime; the standalone peptide scripts below still expect a
-peptide-only `best_model.pt` checkpoint.
+The [PhaseFlow checkpoint](https://huggingface.co/GENTEL-Lab/PhaseFlow)
+is downloaded as `artifacts/models/PhaseFlow.pt`, the path used consistently
+throughout the examples below.
 
 ## Installation
 
@@ -281,6 +297,131 @@ python -m pip install -e ".[plm,starling]"
 The default source install is intended for code reuse, peptide workflows, and
 lightweight checks. Protein reproduction requires external data, feature
 stores, and model checkpoints that are not committed to Git.
+
+## System Requirements and Verified Environment
+
+Dependency requirements are declared in [pyproject.toml](pyproject.toml) and
+[environment.yml](environment.yml). Minimum version constraints describe the
+installation requirements; they are not a record of versions actually tested.
+
+The following existing environment was inspected on 16 September 2026 and used
+to build/install the package and run the three CPU smoke tests for source
+revision `58bb0b7fe54fb32ea06de445d42530b40756cfa9`:
+
+| Component | Verified version or configuration |
+| --- | --- |
+| Operating system | Ubuntu 22.04.4 LTS, x86_64; Linux 5.15.0-105-generic |
+| CPU | Intel Xeon Platinum 8352V, 2.10 GHz |
+| Python | 3.10.19 |
+| PyTorch | 2.10.0; CUDA build 12.8 |
+| NumPy / pandas / SciPy | 2.2.6 / 2.3.3 / 1.15.3 |
+| PyYAML / tqdm | 6.0.3 / 4.67.3 |
+| einops / rotary-embedding-torch | 0.8.2 / 0.8.9 |
+| torchdiffeq / POT | 0.2.5 / 0.9.6.post1 |
+| Matplotlib | 3.10.8 |
+| setuptools / wheel / pip | 80.10.2 / 0.46.3 / 26.0.1 |
+
+This is a package-installation and CPU smoke-test environment, not a claim that
+all manuscript experiments or optional protein workflows were validated in it.
+The server has NVIDIA A100-SXM4-80GB GPUs and driver 580.95.05, but GPUs were
+disabled for this check. No specialized hardware is needed for the CPU smoke
+test. GPU inference uses a CUDA-capable NVIDIA GPU; minimum GPU memory
+has not been measured here. The peptide prediction demo was
+also tested on CPU, as described below.
+Training hardware requirements depend on the selected configuration; the
+multi-GPU training examples are not minimum requirements for inference.
+Windows and macOS have not been validated in this check.
+
+The CUDA 11.8 setting in `environment.yml` is a configurable installation
+recipe, not the CUDA 12.8 build used in this verification. To reproduce the
+verified environment, use the matching PyTorch build and a compatible driver
+rather than assuming the default environment file reproduces these versions.
+Optional protein, PLM, and STARLING dependencies are listed separately in
+`pyproject.toml` and require their own workflow-specific validation.
+
+### Installation time
+
+Building and installing PhaseFlow into an isolated target directory in the
+existing environment took **1.83 seconds** using
+`python -m pip install --no-deps --no-build-isolation --target <target-directory> .`.
+This excludes environment creation, dependency installation, repository and
+checkpoint downloads. A clean-install time on a standard desktop has not yet
+been measured; the 1.83-second measurement must not be interpreted as that time.
+
+## Demo and Expected Output
+
+### Verified installation smoke test
+
+The CPU command in Quick Start took **4.16 seconds wall-clock time**, including
+Python startup and imports, on the environment above with `OMP_NUM_THREADS=1`.
+All three tests passed without skips. Its final output is:
+
+```text
+Ran 3 tests in ...s
+
+OK
+```
+
+This lightweight check uses built-in test sequences and initializes a small
+untrained model. It does not replace a pretrained scientific demo.
+
+### Pretrained peptide prediction
+
+After downloading `PhaseFlow.pt`, use the Quick Start inference command with
+[examples/sequences.txt](examples/sequences.txt).
+The output is `artifacts/results/peptide/predicted_phases.csv`, with one row per
+non-empty input sequence and 17 columns: `AminoAcidSequence`, followed by
+`group_11` through `group_44` in row-major order. Successful execution prints
+`Saved N predictions to ...`, where `N` is the number of input sequences.
+The numerical values shown under Input And Output Formats illustrate the
+schema; they are not verified reference predictions.
+
+On 16 September 2026, this prediction path was verified on the CPU
+environment above using the existing `output_set_flow32_lm0_missing15` peptide
+checkpoint (approximately 82 MB; SHA256
+`d646bf89f834035125e0ae173b76f09a603888db221296d5ce40a57fbfb93f90`).
+All state-dictionary keys matched under an additional strict loading check.
+The two sequences in `examples/sequences.txt` produced two rows and 16 phase
+values per row in **3.94 seconds wall-clock time**, including startup, imports,
+checkpoint loading, inference, and CSV writing. This is a single server-CPU
+measurement with `OMP_NUM_THREADS=1`, not a standard-desktop timing or a GPU
+benchmark. No GPU was used. The command was:
+
+```bash
+OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" python scripts/peptide/workflows/predict_seq2phase.py \
+  --checkpoint artifacts/models/PhaseFlow.pt \
+  --input_file examples/sequences.txt \
+  --output artifacts/results/peptide/predicted_phases.csv \
+  --device cpu --method euler --batch_size 32
+```
+
+The authors confirm that the Hugging Face checkpoint is the same checkpoint
+as the server copy used for this test. Timing was measured with that existing
+server copy and excludes downloading from Hugging Face. The observed output is
+provided in [examples/observed_seq2phase_cpu.csv](examples/observed_seq2phase_cpu.csv).
+It is a one-run example, not a deterministic numerical regression target: the
+prediction command does not fix a random seed. This checkpoint uses normalized
+phase targets, so these values should not be presented as calibrated raw-scale
+measurements. Its language-model loss weight is zero; this test validates
+sequence-to-phase prediction, not phase-conditioned sequence generation.
+
+Only load checkpoints from trusted sources: the current loader uses PyTorch
+deserialization with `weights_only=False`.
+
+### Using your own data and reproducing results
+
+Replace `examples/sequences.txt` with a text file containing one amino-acid
+sequence per line, or a CSV with an `AminoAcidSequence` column. The underlying
+`scripts/peptide/workflows/predict_seq2phase.py` also accepts `--sequence_col`,
+`--batch_size`, and `--device cpu` or `--device cuda`. Use sequences within the
+checkpoint's supported length; do not infer longer-sequence support from the
+input format alone.
+
+For protein dataset construction, training, evaluation, and figure generation,
+see the [Protein Reproduction Guide](docs/protein/reproduction.md). Those
+workflows require the specified data, features, configurations, and checkpoints;
+a successful installation smoke test is not evidence that the paper benchmarks
+have been reproduced.
 
 ## Repository Layout
 
@@ -321,7 +462,6 @@ artifacts/data/
   protein/                 Manifests, feature stores, benchmark inputs
 artifacts/models/
   PhaseFlow.pt             Combined peptide, full-protein, and DPR checkpoint
-  peptide/                 Optional standalone peptide-only checkpoints
 ```
 
 Public peptide training-data download:
@@ -340,7 +480,6 @@ hf download GENTEL-Lab/PhaseFlow PhaseFlow.pt \
 | OpenPhase training data | `artifacts/data/peptide/` | [Available on Hugging Face](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase) |
 | Protein feature/data bundle | `artifacts/data/protein/` | Not yet released |
 | Combined peptide, full-protein, and DPR checkpoint | `artifacts/models/PhaseFlow.pt` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
-| Standalone peptide-only checkpoint | `artifacts/models/peptide/` | Not yet released |
 
 ## Short-Peptide Usage
 
@@ -359,7 +498,7 @@ bash scripts/peptide/train.sh \
 
 ```bash
 bash scripts/peptide/infer.sh \
-  artifacts/models/peptide/best_model.pt \
+  artifacts/models/PhaseFlow.pt \
   examples/sequences.txt \
   artifacts/results/peptide/predicted_phases.csv \
   0
@@ -369,7 +508,7 @@ bash scripts/peptide/infer.sh \
 
 ```bash
 python examples/phase2seq_demo.py \
-  --checkpoint artifacts/models/peptide/best_model.pt \
+  --checkpoint artifacts/models/PhaseFlow.pt \
   --input_csv artifacts/data/peptide/test_set.csv \
   --num_samples 5
 ```
@@ -398,7 +537,7 @@ Protein training configurations:
 ```bash
 python scripts/protein/inference/predict_protein_dpr.py \
   --input artifacts/data/protein/idr_sequences.xlsx \
-  --checkpoint artifacts/models/peptide/best_model.pt \
+  --checkpoint artifacts/models/PhaseFlow.pt \
   --output runs/protein/idr_phaseflow_profiles.jsonl \
   --csv runs/protein/idr_phaseflow_profiles.csv
 ```
