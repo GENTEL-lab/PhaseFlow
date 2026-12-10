@@ -1,6 +1,6 @@
 """Short-peptide sequence-to-phase modeling components."""
 
-__all__ = ["AminoAcidTokenizer", "PhaseDataset", "PhaseFlow"]
+__all__ = ["AminoAcidTokenizer", "PhaseDataset", "PhaseFlow", "load_peptide_model"]
 
 
 def __getattr__(name: str):
@@ -16,4 +16,8 @@ def __getattr__(name: str):
         from .model import PhaseFlow
 
         return PhaseFlow
+    if name == "load_peptide_model":
+        from .utils import load_peptide_model
+
+        return load_peptide_model
     raise AttributeError(f"module 'phaseflow.peptide' has no attribute {name!r}")

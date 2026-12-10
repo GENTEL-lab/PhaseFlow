@@ -254,6 +254,143 @@ def load_checkpoint(
     return checkpoint
 
 
+def _build_peptide_model_from_config(model_config: Dict[str, Any]) -> nn.Module:
+    from .model import PhaseFlow
+
+    return PhaseFlow(
+        dim=model_config.get("dim", 256),
+        depth=model_config.get("depth", 6),
+        heads=model_config.get("heads", 8),
+        dim_head=model_config.get("dim_head", 32),
+        vocab_size=model_config.get("vocab_size", 32),
+        phase_dim=model_config.get("phase_dim", 16),
+        max_seq_len=model_config.get("max_seq_len", 32),
+        dropout=0.0,
+        use_set_encoder=model_config.get("use_set_encoder", False),
+        diffusion_type=model_config.get("diffusion_type", "flow_matching"),
+        num_timesteps=model_config.get("num_timesteps", 1000),
+        beta_schedule=model_config.get("beta_schedule", "cosine"),
+    )
+
+
+def _extract_peptide_payload_from_pt(checkpoint: Dict[str, Any]) -> tuple[Dict[str, torch.Tensor], Dict[str, Any]]:
+    raw_sd = checkpoint.get("model_state_dict")
+    if raw_sd is None:
+        raw_sd = checkpoint.get("state_dict")
+
+    # Handle unified DPR checkpoints (dpr_v6_checkpoint / dpr_v6_final_ema_inference_model)
+    if isinstance(raw_sd, dict) and any(k.startswith("phaseflow.") for k in raw_sd):
+        state_dict = {
+            k[len("phaseflow."):]: v
+            for k, v in raw_sd.items()
+            if k.startswith("phaseflow.")
+        }
+        pf_cfg = checkpoint.get("phaseflow_config")
+        if pf_cfg is None:
+            pf_meta = checkpoint.get("phaseflow_raw_metadata") or {}
+            pf_cfg = pf_meta.get("config")
+        if not pf_cfg:
+            raise KeyError("Unified checkpoint contains 'phaseflow.*' weights but lacks 'phaseflow_config'.")
+        model_config = dict(pf_cfg.get("model", pf_cfg))
+        return state_dict, model_config
+
+    if isinstance(raw_sd, dict) and "config" in checkpoint:
+        cfg = checkpoint["config"]
+        model_config = dict(cfg.get("model", cfg))
+        return raw_sd, model_config
+
+    raise ValueError(
+        "Unrecognized checkpoint format; expected 'model_state_dict' with 'config' "
+        "or a safetensors directory with config.json."
+    )
+
+
+def load_peptide_model(
+    model_source: str | Path,
+    *,
+    device: str | torch.device = "cpu",
+    subfolder: Optional[str] = None,
+    revision: Optional[str] = None,
+    strict: bool = True,
+) -> tuple[nn.Module, Dict[str, Any]]:
+    """Load a peptide PhaseFlow model from safetensors, a local checkpoint, or Hugging Face Hub.
+
+    Supports:
+      - Local directory containing ``model.safetensors`` and ``config.json``
+      - Direct path to a ``.safetensors`` file (with sibling ``config.json``)
+      - Hugging Face Hub repository ID (e.g., ``"GENTEL-Lab/PhaseFlow"`` with ``subfolder="peptide_seq2phase"``)
+      - Legacy single-peptide ``.pt`` checkpoints
+      - Unified ``dpr_v6_checkpoint`` files (extracting ``phaseflow.*`` weights cleanly)
+    """
+    import json
+
+    source_str = str(model_source)
+    local_path = Path(source_str)
+    if subfolder and local_path.exists() and (local_path / subfolder).exists():
+        local_path = local_path / subfolder
+
+    if local_path.exists():
+        if local_path.is_dir():
+            weights_path = local_path / "model.safetensors"
+            config_path = local_path / "config.json"
+            if not weights_path.exists() or not config_path.exists():
+                raise FileNotFoundError(
+                    f"Directory {local_path} must contain both 'model.safetensors' and 'config.json'."
+                )
+        elif local_path.suffix == ".safetensors":
+            weights_path = local_path
+            config_path = local_path.with_name("config.json")
+            if not config_path.exists():
+                raise FileNotFoundError(f"Missing sibling config file: {config_path}")
+        else:
+            checkpoint = torch.load(local_path, map_location=device, weights_only=False)
+            state_dict, model_config = _extract_peptide_payload_from_pt(checkpoint)
+            model = _build_peptide_model_from_config(model_config)
+            model.load_state_dict(state_dict, strict=strict)
+            return model.to(device).eval(), model_config
+
+        from safetensors.torch import load_file as load_safetensors
+
+        cfg_payload = json.loads(config_path.read_text(encoding="utf-8"))
+        model_config = dict(cfg_payload.get("model", cfg_payload))
+        state_dict = load_safetensors(str(weights_path), device=str(device))
+        model = _build_peptide_model_from_config(model_config)
+        model.load_state_dict(state_dict, strict=strict)
+        return model.to(device).eval(), model_config
+
+    # Remote Hugging Face Hub fallback when local path does not exist
+    if "/" in source_str and not source_str.endswith((".pt", ".pth", ".ckpt", ".safetensors")):
+        try:
+            from huggingface_hub import hf_hub_download
+            from safetensors.torch import load_file as load_safetensors
+        except ImportError as exc:
+            raise ImportError(
+                "Loading models from Hugging Face Hub requires 'huggingface_hub' and 'safetensors'."
+            ) from exc
+
+        selected_subfolder = subfolder or "peptide_seq2phase"
+        config_file = hf_hub_download(
+            repo_id=source_str,
+            filename="config.json",
+            subfolder=selected_subfolder,
+            revision=revision,
+        )
+        weights_file = hf_hub_download(
+            repo_id=source_str,
+            filename="model.safetensors",
+            subfolder=selected_subfolder,
+            revision=revision,
+        )
+        cfg_payload = json.loads(Path(config_file).read_text(encoding="utf-8"))
+        model_config = dict(cfg_payload.get("model", cfg_payload))
+        state_dict = load_safetensors(weights_file, device=str(device))
+        model = _build_peptide_model_from_config(model_config)
+        model.load_state_dict(state_dict, strict=strict)
+        return model.to(device).eval(), model_config
+
+    raise FileNotFoundError(f"Model checkpoint or directory not found: {model_source}")
+
+
 def create_labels_for_lm(
     input_ids: torch.Tensor,
     pad_token_id: int = 20,

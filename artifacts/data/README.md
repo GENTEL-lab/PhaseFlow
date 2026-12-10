@@ -1,7 +1,11 @@
 # Data
 
 This directory is reserved for datasets and generated feature stores downloaded
-from Hugging Face or produced locally.
+externally or produced locally.
+
+Public release of the `GENTEL-Lab/OpenPhase` dataset package is **coming soon**
+(planned upon manuscript release). For offline quick-start demos, see the
+self-contained sample inputs under `examples/`.
 
 Suggested layout:
 

@@ -1,7 +1,7 @@
 """PhaseFlow package."""
 
 __version__ = "0.1.0"
-__all__ = ["PhaseFlow", "AminoAcidTokenizer", "PhaseDataset"]
+__all__ = ["PhaseFlow", "AminoAcidTokenizer", "PhaseDataset", "load_peptide_model"]
 
 
 def __getattr__(name):
@@ -14,4 +14,7 @@ def __getattr__(name):
     if name == "PhaseDataset":
         from .peptide.data import PhaseDataset
         return PhaseDataset
+    if name == "load_peptide_model":
+        from .peptide.utils import load_peptide_model
+        return load_peptide_model
     raise AttributeError(f"module 'phaseflow' has no attribute {name!r}")

@@ -997,3 +997,25 @@ class PhaseFlow(nn.Module):
 
         per_seq_ll = (token_ll * valid).sum(dim=-1) / valid_count  # (batch,)
         return per_seq_ll
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path,
+        *,
+        device: str | torch.device = "cpu",
+        subfolder: Optional[str] = None,
+        revision: Optional[str] = None,
+        strict: bool = True,
+    ) -> "PhaseFlow":
+        """Load a pretrained peptide PhaseFlow model from local safetensors, legacy .pt, or Hugging Face Hub."""
+        from .utils import load_peptide_model
+
+        model, _ = load_peptide_model(
+            pretrained_model_name_or_path,
+            device=device,
+            subfolder=subfolder,
+            revision=revision,
+            strict=strict,
+        )
+        return model

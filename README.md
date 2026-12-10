@@ -6,11 +6,11 @@
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Models](https://img.shields.io/badge/Models-Hugging%20Face-blue)
-![Datasets](https://img.shields.io/badge/Datasets-Hugging%20Face-blue)
-![Online Demo](https://img.shields.io/badge/Online%20Demo-phaseflow.bio-7C3AED)
-![License](https://img.shields.io/badge/License-Apache--2.0-blue)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](pyproject.toml)
+[![Models](https://img.shields.io/badge/Models-Hugging%20Face-blue)](https://huggingface.co/GENTEL-Lab/PhaseFlow)
+[![Datasets](https://img.shields.io/badge/Datasets-Coming%20Soon-lightgrey)](#models-and-datasets)
+[![Online Demo](https://img.shields.io/badge/Online%20Demo-phaseflow.bio-7C3AED)](https://phaseflow.bio/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 
 </div>
 
@@ -21,7 +21,7 @@
 <p align="center">
   <a href="#quick-start"><img src="https://img.shields.io/badge/Get%20Started-Quick%20Start-0A66C2?style=for-the-badge" alt="Get Started: Quick Start"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Install-PhaseFlow-16A5A8?style=for-the-badge" alt="Install PhaseFlow"></a>
-  <a href="http://phaseflow.bio/"><img src="https://img.shields.io/badge/Try%20Online-PhaseFlow-7C3AED?style=for-the-badge" alt="Try PhaseFlow online"></a>
+  <a href="https://phaseflow.bio/"><img src="https://img.shields.io/badge/Try%20Online-PhaseFlow-7C3AED?style=for-the-badge" alt="Try PhaseFlow online"></a>
 </p>
 
 <br>
@@ -84,66 +84,11 @@ profiles that are post-processed into droplet-promoting region calls.
 
 <br>
 
-## Why Use PhaseFlow?
-
-You should consider PhaseFlow when your phase-separation workflow needs:
-
-<table>
-  <tr>
-    <td align="center">🧬</td>
-    <td><b>Unified multi-modal generative model</b></td>
-    <td>Brings sequence, phase-diagram, residue-context, structure-derived, graph, LLPS, DPR, and mutation-effect signals into one PhaseFlow workflow.</td>
-  </tr>
-  <tr>
-    <td align="center">🧪</td>
-    <td><b>Multi-scale LLPS modeling</b></td>
-    <td>Covers short-peptide phase diagrams, protein LLPS, DPR localization, and mutation-effect scoring.</td>
-  </tr>
-  <tr>
-    <td align="center">🔁</td>
-    <td><b>Bidirectional peptide model</b></td>
-    <td>Learns mappings between amino-acid sequences and 4x4 phase-separation score index (PSSI) diagrams.</td>
-  </tr>
-  <tr>
-    <td align="center">⚡</td>
-    <td><b>Flow Matching for phase diagrams</b></td>
-    <td>Supports faster phase-conditioned peptide design loops than diffusion-style sampling.</td>
-  </tr>
-  <tr>
-    <td align="center">🔎</td>
-    <td><b>Protein LLPS and DPR scanning</b></td>
-    <td>Predicts protein-level LLPS propensity and localizes droplet-promoting regions from residue context.</td>
-  </tr>
-  <tr>
-    <td align="center">🌉</td>
-    <td><b>Staged transfer bridge</b></td>
-    <td>Transfers short-peptide sequence-phase knowledge to proteins through 32 ordered bridge tokens.</td>
-  </tr>
-  <tr>
-    <td align="center">🧫</td>
-    <td><b>Mutation-effect scoring</b></td>
-    <td>Amino-acid perturbations can be scored for predicted shifts in phase-separation behavior.</td>
-  </tr>
-  <tr>
-    <td align="center">🧠</td>
-    <td><b>Rich protein features</b></td>
-    <td>Combines ESM2, physicochemical, disorder, Protenix-derived, graph, and residue-context signals.</td>
-  </tr>
-  <tr>
-    <td align="center">📦</td>
-    <td><b>Artifact-ready layout</b></td>
-    <td>Code, configs, docs, figures, local datasets, and local model downloads are separated so GitHub stays lightweight while Hugging Face artifacts can be added cleanly.</td>
-  </tr>
-</table>
-
-<br>
-
 ## Key Results
 
 The values below are summarized from the tracked configs, audit reports, and
-figure artifacts in this repository. They are included to make the README
-useful as a project entry point; detailed provenance remains in
-`configs/protein/` and `docs/protein/`.
+figure artifacts in this repository. Detailed provenance remains in
+[`configs/protein/`](configs/protein/README.md) and [`docs/protein/`](docs/protein/README.md).
 
 | Task | Evaluation setting | PhaseFlow result |
 | --- | --- | --- |
@@ -161,16 +106,15 @@ useful as a project entry point; detailed provenance remains in
 
 | Module | Path | Description |
 | --- | --- | --- |
-| Peptide core package | `phaseflow/` | Tokenizer, peptide Transformer, Flow Matching/DDPM model, utilities |
+| Peptide core package | `phaseflow/peptide/` | Tokenizer, peptide Transformer, Flow Matching/DDPM model, safe weight loader, CLI |
 | Protein package | `phaseflow/protein/` | Protein model structure, data contracts, reusable feature/structure functions, objectives, metrics, and post-processing |
 | Peptide configs | `configs/peptide/` | Lightweight peptide training defaults |
 | Protein configs | `configs/protein/` | LLPS and DPR training configurations |
-| Peptide scripts | `scripts/peptide/` | Training, inference, resume, and experiment launchers |
+| Peptide scripts | `scripts/peptide/` | Training, inference, evaluation, and analysis scripts |
 | Protein scripts | `scripts/protein/` | Reproduction workflows for data construction, training, evaluation, release validation, and benchmark utilities |
-| Examples | `examples/` | Small peptide demo inputs and phase-to-sequence example |
+| Examples | `examples/` | Self-contained peptide demo inputs and phase-to-sequence example |
 | Tests | `tests/` | Peptide smoke tests and focused protein tests |
 | Figures | `figures/` | Curated README and paper-result figures |
-| Research workflows | `research/` | Short-peptide experiments and analysis scripts |
 | Local artifacts | `artifacts/` | Placeholder for local datasets, model downloads, and curated result artifacts |
 
 <br>
@@ -183,15 +127,11 @@ useful as a project entry point; detailed provenance remains in
 - [Model Overview](#model-overview)
 - [Application](#application)
 - [Unified Model Architecture](#unified-model-architecture)
-- [Why Use PhaseFlow?](#why-use-phaseflow)
 - [Key Results](#key-results)
 - [Key Modules](#key-modules)
 - [Public Resources](#public-resources)
 - [Quick Start](#quick-start)
 - [Installation](#installation)
-- [System Requirements and Verified Environment](#system-requirements-and-verified-environment)
-- [Demo and Expected Output](#demo-and-expected-output)
-- [Repository Layout](#repository-layout)
 - [Models And Datasets](#models-and-datasets)
 - [Short-Peptide Usage](#short-peptide-usage)
 - [Protein Usage](#protein-usage)
@@ -213,13 +153,13 @@ useful as a project entry point; detailed provenance remains in
 | Resource | Link | Purpose |
 | --- | --- | --- |
 | Source code | [GitHub: GENTEL-lab/PhaseFlow](https://github.com/GENTEL-lab/PhaseFlow) | Installation, workflows, configurations, and documentation |
-| Unified checkpoint | [Hugging Face: GENTEL-Lab/PhaseFlow](https://huggingface.co/GENTEL-Lab/PhaseFlow) | Combined peptide, full-protein, and DPR runtime weights |
-| Training data | [Hugging Face: GENTEL-Lab/OpenPhase](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase) | Public peptide, LLPS, and DPR research-data packages |
-| Online demo | [phaseflow.bio](http://phaseflow.bio/) | Interactive PhaseFlow usage |
+| Pretrained weights | [Hugging Face: GENTEL-Lab/PhaseFlow](https://huggingface.co/GENTEL-Lab/PhaseFlow) | Standalone `.safetensors` weights for peptide, protein LLPS, and DPR models |
+| Training data | `GENTEL-Lab/OpenPhase` | **Coming soon** — public peptide, LLPS, and DPR research-data packages (planned upon manuscript release) |
+| Online demo | [phaseflow.bio](https://phaseflow.bio/) | Interactive web tools for prediction, design, DPR scanning, and mutagenesis |
 
 ## Quick Start
 
-Install the source package:
+### 1. Install and verify locally (no downloads required)
 
 ```bash
 git clone https://github.com/GENTEL-lab/PhaseFlow.git
@@ -227,50 +167,54 @@ cd PhaseFlow
 conda env create -f environment.yml
 conda activate phaseflow
 python -m pip install -e .
-python -c "import phaseflow; print(phaseflow.__version__)"
-```
 
-Check the installation without downloading data or pretrained weights:
-
-```bash
 OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" python -m unittest discover \
   -s tests/peptide -p test_phaseflow_smoke.py -v
 ```
 
-Expected result: three tests pass with `OK`, with no skipped tests. This checks
-tokenization and small-model initialization, not pretrained prediction accuracy.
+### 2. Python API (auto-downloads `.safetensors` from Hugging Face)
 
-Download the training data and combined runtime checkpoint (repository access
-is required):
+```python
+import torch
+from phaseflow import AminoAcidTokenizer, PhaseFlow
 
-```bash
-python -m pip install huggingface_hub
-hf download GENTEL-Lab/OpenPhase \
-  --repo-type dataset \
-  --local-dir artifacts/data/peptide
-
-hf download GENTEL-Lab/PhaseFlow PhaseFlow.pt \
-  --local-dir artifacts/models
+model = PhaseFlow.from_pretrained("GENTEL-Lab/PhaseFlow", subfolder="peptide_seq2phase")
+tokenizer = AminoAcidTokenizer()
+ids = tokenizer.batch_encode(["ACDEFGHIKLMNPQRSTVWY"], max_len=32, return_tensors=True)
+mask = (ids != tokenizer.PAD_ID).long()
+seq_len = torch.tensor([len(tokenizer.build_input_sequence("ACDEFGHIKLMNPQRSTVWY"))])
+pred_pssi_4x4 = model.generate_phase(ids, mask, seq_len, method="euler")
 ```
 
-Use the downloaded `artifacts/models/PhaseFlow.pt` directly in the peptide
-inference commands below; a separate peptide checkpoint download is not needed.
+### 3. CLI Quick Start
 
-Run peptide sequence-to-phase inference:
+Download the standalone `.safetensors` weights into `artifacts/models/`:
+
+```bash
+python -m pip install huggingface_hub safetensors
+hf download GENTEL-Lab/PhaseFlow --local-dir artifacts/models
+```
+
+Predict 4x4 PSSI phase diagrams from [`examples/sequences.txt`](examples/sequences.txt):
 
 ```bash
 bash scripts/peptide/infer.sh \
-  artifacts/models/PhaseFlow.pt \
+  artifacts/models/peptide_seq2phase \
   examples/sequences.txt \
   artifacts/results/peptide/predicted_phases.csv \
-  0
+  auto
 ```
 
-The training data are hosted at
-[`GENTEL-Lab/OpenPhase`](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase).
-The [PhaseFlow checkpoint](https://huggingface.co/GENTEL-Lab/PhaseFlow)
-is downloaded as `artifacts/models/PhaseFlow.pt`, the path used consistently
-throughout the examples below.
+Or run the self-contained phase-to-sequence generation demo using [`examples/target_phases.csv`](examples/target_phases.csv):
+
+```bash
+python examples/phase2seq_demo.py \
+  --checkpoint artifacts/models/peptide_bidirectional \
+  --input_csv examples/target_phases.csv \
+  --num_samples 4
+```
+
+See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the verified server environment, expected reference outputs ([`examples/observed_seq2phase_cpu.csv`](examples/observed_seq2phase_cpu.csv)), and CPU timing details.
 
 ## Installation
 
@@ -298,188 +242,39 @@ The default source install is intended for code reuse, peptide workflows, and
 lightweight checks. Protein reproduction requires external data, feature
 stores, and model checkpoints that are not committed to Git.
 
-## System Requirements and Verified Environment
-
-Dependency requirements are declared in [pyproject.toml](pyproject.toml) and
-[environment.yml](environment.yml). Minimum version constraints describe the
-installation requirements; they are not a record of versions actually tested.
-
-The following existing environment was inspected on 16 September 2026 and used
-to build/install the package and run the three CPU smoke tests for source
-revision `58bb0b7fe54fb32ea06de445d42530b40756cfa9`:
-
-| Component | Verified version or configuration |
-| --- | --- |
-| Operating system | Ubuntu 22.04.4 LTS, x86_64; Linux 5.15.0-105-generic |
-| CPU | Intel Xeon Platinum 8352V, 2.10 GHz |
-| Python | 3.10.19 |
-| PyTorch | 2.10.0; CUDA build 12.8 |
-| NumPy / pandas / SciPy | 2.2.6 / 2.3.3 / 1.15.3 |
-| PyYAML / tqdm | 6.0.3 / 4.67.3 |
-| einops / rotary-embedding-torch | 0.8.2 / 0.8.9 |
-| torchdiffeq / POT | 0.2.5 / 0.9.6.post1 |
-| Matplotlib | 3.10.8 |
-| setuptools / wheel / pip | 80.10.2 / 0.46.3 / 26.0.1 |
-
-This is a package-installation and CPU smoke-test environment, not a claim that
-all manuscript experiments or optional protein workflows were validated in it.
-The server has NVIDIA A100-SXM4-80GB GPUs and driver 580.95.05, but GPUs were
-disabled for this check. No specialized hardware is needed for the CPU smoke
-test. GPU inference uses a CUDA-capable NVIDIA GPU; minimum GPU memory
-has not been measured here. The peptide prediction demo was
-also tested on CPU, as described below.
-Training hardware requirements depend on the selected configuration; the
-multi-GPU training examples are not minimum requirements for inference.
-Windows and macOS have not been validated in this check.
-
-The CUDA 11.8 setting in `environment.yml` is a configurable installation
-recipe, not the CUDA 12.8 build used in this verification. To reproduce the
-verified environment, use the matching PyTorch build and a compatible driver
-rather than assuming the default environment file reproduces these versions.
-Optional protein, PLM, and STARLING dependencies are listed separately in
-`pyproject.toml` and require their own workflow-specific validation.
-
-### Installation time
-
-Building and installing PhaseFlow into an isolated target directory in the
-existing environment took **1.83 seconds** using
-`python -m pip install --no-deps --no-build-isolation --target <target-directory> .`.
-This excludes environment creation, dependency installation, repository and
-checkpoint downloads. A clean-install time on a standard desktop has not yet
-been measured; the 1.83-second measurement must not be interpreted as that time.
-
-## Demo and Expected Output
-
-### Verified installation smoke test
-
-The CPU command in Quick Start took **4.16 seconds wall-clock time**, including
-Python startup and imports, on the environment above with `OMP_NUM_THREADS=1`.
-All three tests passed without skips. Its final output is:
-
-```text
-Ran 3 tests in ...s
-
-OK
-```
-
-This lightweight check uses built-in test sequences and initializes a small
-untrained model. It does not replace a pretrained scientific demo.
-
-### Pretrained peptide prediction
-
-After downloading `PhaseFlow.pt`, use the Quick Start inference command with
-[examples/sequences.txt](examples/sequences.txt).
-The output is `artifacts/results/peptide/predicted_phases.csv`, with one row per
-non-empty input sequence and 17 columns: `AminoAcidSequence`, followed by
-`group_11` through `group_44` in row-major order. Successful execution prints
-`Saved N predictions to ...`, where `N` is the number of input sequences.
-The numerical values shown under Input And Output Formats illustrate the
-schema; they are not verified reference predictions.
-
-On 16 September 2026, this prediction path was verified on the CPU
-environment above using the existing `output_set_flow32_lm0_missing15` peptide
-checkpoint (approximately 82 MB; SHA256
-`d646bf89f834035125e0ae173b76f09a603888db221296d5ce40a57fbfb93f90`).
-All state-dictionary keys matched under an additional strict loading check.
-The two sequences in `examples/sequences.txt` produced two rows and 16 phase
-values per row in **3.94 seconds wall-clock time**, including startup, imports,
-checkpoint loading, inference, and CSV writing. This is a single server-CPU
-measurement with `OMP_NUM_THREADS=1`, not a standard-desktop timing or a GPU
-benchmark. No GPU was used. The command was:
-
-```bash
-OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" python scripts/peptide/workflows/predict_seq2phase.py \
-  --checkpoint artifacts/models/PhaseFlow.pt \
-  --input_file examples/sequences.txt \
-  --output artifacts/results/peptide/predicted_phases.csv \
-  --device cpu --method euler --batch_size 32
-```
-
-The authors confirm that the Hugging Face checkpoint is the same checkpoint
-as the server copy used for this test. Timing was measured with that existing
-server copy and excludes downloading from Hugging Face. The observed output is
-provided in [examples/observed_seq2phase_cpu.csv](examples/observed_seq2phase_cpu.csv).
-It is a one-run example, not a deterministic numerical regression target: the
-prediction command does not fix a random seed. This checkpoint uses normalized
-phase targets, so these values should not be presented as calibrated raw-scale
-measurements. Its language-model loss weight is zero; this test validates
-sequence-to-phase prediction, not phase-conditioned sequence generation.
-
-Only load checkpoints from trusted sources: the current loader uses PyTorch
-deserialization with `weights_only=False`.
-
-### Using your own data and reproducing results
-
-Replace `examples/sequences.txt` with a text file containing one amino-acid
-sequence per line, or a CSV with an `AminoAcidSequence` column. The underlying
-`scripts/peptide/workflows/predict_seq2phase.py` also accepts `--sequence_col`,
-`--batch_size`, and `--device cpu` or `--device cuda`. Use sequences within the
-checkpoint's supported length; do not infer longer-sequence support from the
-input format alone.
-
-For protein dataset construction, training, evaluation, and figure generation,
-see the [Protein Reproduction Guide](docs/protein/reproduction.md). Those
-workflows require the specified data, features, configurations, and checkpoints;
-a successful installation smoke test is not evidence that the paper benchmarks
-have been reproduced.
-
-## Repository Layout
-
-```text
-phaseflow/                 Peptide and protein packages
-phaseflow/protein/         Protein model structure and reusable core components
-configs/peptide/           Short-peptide configs
-configs/protein/       Protein LLPS and DPR configs
-docs/peptide/              Short-peptide documentation
-docs/protein/          Protein documentation and audit reports
-scripts/peptide/           Short-peptide training and inference launchers
-scripts/protein/       Protein reproduction workflows and command adapters
-scripts/protein/analysis/      Protein benchmark and threshold analyses
-scripts/protein/inference/     Standalone protein DPR inference
-tests/peptide/             Short-peptide smoke tests
-tests/protein/         Protein focused tests
-examples/                  Short-peptide demo inputs
-scripts/peptide/workflows/     Short-peptide training, inference, and evaluation entry points
-scripts/peptide/analysis/      Short-peptide analysis scripts
-artifacts/results/peptide/     Curated short-peptide analysis outputs
-artifacts/results/protein/     Protein publication results and renderers
-figures/peptide/           Short-peptide figures
-figures/protein/       Protein LLPS/DPR figures
-artifacts/data/            Local datasets and generated feature stores
-artifacts/models/          Local model checkpoints downloaded from Hugging Face
-artifacts/results/         Lightweight curated result artifacts
-```
-
 ## Models And Datasets
 
-Large artifacts are intentionally separated from the source repository.
+Pretrained weights are distributed as clean, standalone `.safetensors` components
+(with optimizer and training state stripped) on
+[Hugging Face (`GENTEL-Lab/PhaseFlow`)](https://huggingface.co/GENTEL-Lab/PhaseFlow).
 
 Suggested local layout:
 
 ```text
-artifacts/data/
-  peptide/                 Phase-diagram CSV/NPZ data and split files
-  protein/                 Manifests, feature stores, benchmark inputs
-artifacts/models/
-  PhaseFlow.pt             Combined peptide, full-protein, and DPR checkpoint
-```
-
-Public peptide training-data download:
-
-```bash
-huggingface-cli download GENTEL-Lab/OpenPhase \
-  --repo-type dataset \
-  --local-dir artifacts/data/peptide
-
-hf download GENTEL-Lab/PhaseFlow PhaseFlow.pt \
-  --local-dir artifacts/models
+artifacts/
+  data/
+    peptide/                 Phase-diagram CSV/NPZ data and split files
+    protein/                 Manifests, feature stores, benchmark inputs
+  models/
+    peptide_seq2phase/       model.safetensors + config.json (seq -> 4x4 PSSI)
+    peptide_bidirectional/   model.safetensors + config.json (seq <-> 4x4 PSSI)
+    protein_llps/            model.safetensors + config.json (protein LLPS backbone)
+    protein_dpr/             model.safetensors / model_ema.safetensors + config.json (DPR heads & bridge)
 ```
 
 | Resource | Local target | Status |
 | --- | --- | --- |
-| OpenPhase training data | `artifacts/data/peptide/` | [Available on Hugging Face](https://huggingface.co/datasets/GENTEL-Lab/OpenPhase) |
-| Protein feature/data bundle | `artifacts/data/protein/` | Not yet released |
-| Combined peptide, full-protein, and DPR checkpoint | `artifacts/models/PhaseFlow.pt` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
+| Peptide `seq2phase` weights | `artifacts/models/peptide_seq2phase/` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
+| Peptide bidirectional weights | `artifacts/models/peptide_bidirectional/` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
+| Protein LLPS weights | `artifacts/models/protein_llps/` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
+| Protein DPR weights (`raw` & `ema`) | `artifacts/models/protein_dpr/` | [Available on Hugging Face](https://huggingface.co/GENTEL-Lab/PhaseFlow) |
+| OpenPhase training data (`GENTEL-Lab/OpenPhase`) | `artifacts/data/peptide/` | Coming soon (planned upon manuscript release) |
+| Protein feature/data bundle | `artifacts/data/protein/` | Coming soon (planned upon manuscript release) |
+
+> [!NOTE]
+> `load_peptide_model` and `PhaseFlow.from_pretrained` support both the new
+> standalone `.safetensors` directories and legacy `.pt` / unified `dpr_v6_checkpoint`
+> files, loading with `strict=True` by default to prevent silent weight mismatches.
 
 ## Short-Peptide Usage
 
@@ -497,20 +292,19 @@ bash scripts/peptide/train.sh \
 ### Predict phase diagrams from sequences
 
 ```bash
-bash scripts/peptide/infer.sh \
-  artifacts/models/PhaseFlow.pt \
-  examples/sequences.txt \
-  artifacts/results/peptide/predicted_phases.csv \
-  0
+phaseflow-predict \
+  --checkpoint artifacts/models/peptide_seq2phase \
+  --input_file examples/sequences.txt \
+  --output artifacts/results/peptide/predicted_phases.csv
 ```
 
 ### Generate sequences from target phase diagrams
 
 ```bash
 python examples/phase2seq_demo.py \
-  --checkpoint artifacts/models/PhaseFlow.pt \
-  --input_csv artifacts/data/peptide/test_set.csv \
-  --num_samples 5
+  --checkpoint artifacts/models/peptide_bidirectional \
+  --input_csv examples/target_phases.csv \
+  --num_samples 4
 ```
 
 ### Evaluate peptide models
@@ -523,21 +317,20 @@ python scripts/peptide/workflows/evaluate_seq2phase.py \
 
 ## Protein Usage
 
-The protein code is packaged under `phaseflow.protein`. It expects
-downloaded model checkpoints and feature/data bundles under `artifacts/models/protein/`
-and `artifacts/data/protein/`.
+The protein code is packaged under `phaseflow.protein`. Full reproduction
+workflows live in [docs/protein/reproduction.md](docs/protein/reproduction.md).
 
 Protein training configurations:
 
-- `configs/protein/llps.yaml`
-- `configs/protein/dpr.yaml`
+- [`configs/protein/llps.yaml`](configs/protein/llps.yaml)
+- [`configs/protein/dpr.yaml`](configs/protein/dpr.yaml)
 
-### IDR sliding-window peptide PhaseFlow helper
+### IDR sliding-window PhaseFlow scoring
 
 ```bash
 python scripts/protein/inference/predict_protein_dpr.py \
-  --input artifacts/data/protein/idr_sequences.xlsx \
-  --checkpoint artifacts/models/PhaseFlow.pt \
+  --input examples/sequences.txt \
+  --checkpoint artifacts/models/peptide_seq2phase \
   --output runs/protein/idr_phaseflow_profiles.jsonl \
   --csv runs/protein/idr_phaseflow_profiles.csv
 ```
@@ -551,9 +344,6 @@ torchrun --nproc_per_node=8 scripts/protein/run.py train-dpr \
   --updates 50 \
   --output-root runs/dpr
 ```
-
-This command requires the protein data package, reconstructed feature
-stores, and checkpoints referenced by the config.
 
 ### Protein figures
 
@@ -570,29 +360,23 @@ Short-peptide checks:
 
 ```bash
 python -m compileall phaseflow scripts/peptide examples tests/peptide
-python -m unittest discover tests/peptide
+python -m unittest discover -s tests/peptide -v
 ```
 
-Protein checks:
+Protein checks (requires `pip install -e ".[protein,test]"`):
 
 ```bash
 python -m compileall phaseflow/protein scripts/protein tests/protein
-python -m pytest tests/protein/test_imports.py tests/protein/test_phaseflow_fusion.py
-```
-
-Install test dependencies if `pytest` is unavailable:
-
-```bash
-python -m pip install -e ".[test]"
+python -m pytest tests/protein/ -v
 ```
 
 ## Input And Output Formats
 
 ### Peptide sequence input
 
-`scripts/peptide/infer.sh` accepts a text file with one amino-acid sequence per
-line, or the underlying Python script can read a CSV column named
-`AminoAcidSequence`.
+`scripts/peptide/infer.sh` and `phaseflow-predict` accept a `.txt` file with one
+amino-acid sequence per line, a `.fasta`/`.fa` file, or a `.csv` with an
+`AminoAcidSequence` column.
 
 ```text
 ACDEFGHIKLMNPQRSTVWY
@@ -605,7 +389,7 @@ Sequence-to-phase inference writes a CSV with the sequence and 16 PSSI columns:
 
 ```text
 AminoAcidSequence,group_11,group_12,...,group_44
-ACDEFGHIKLMNPQRSTVWY,0.12,-0.08,...,0.31
+ACDEFGHIKLMNPQRSTVWY,0.2707,0.2130,...,-0.2575
 ```
 
 ### Protein IDR helper output
@@ -621,16 +405,6 @@ The IDR helper writes JSONL profiles and an optional compact CSV:
 Git tracks code, configs, docs, tests, and curated lightweight figures/results.
 It does not track raw datasets, generated feature stores, model checkpoints,
 training logs, or large runtime outputs.
-
-Local artifact paths:
-
-- `artifacts/data/peptide/` and `artifacts/data/protein/` for datasets and feature stores.
-- `artifacts/models/peptide/` and `artifacts/models/protein/` for Hugging Face model downloads.
-- `outputs/` and `logs/` for regenerated training or inference outputs.
-
-The repository `.gitignore` excludes common checkpoint formats such as `.pt`,
-`.pth`, `.ckpt`, and `.safetensors`, and also ignores local model files under
-`artifacts/models/`.
 
 ## Figures
 
@@ -711,8 +485,7 @@ The repository `.gitignore` excludes common checkpoint formats such as `.pt`,
 
 ## Citation
 
-Citation information will be added after the public manuscript and artifact
-release are finalized.
+Citation details (BibTeX and manuscript DOI) will be added upon public release of the paper.
 
 ## License
 

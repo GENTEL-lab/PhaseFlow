@@ -5,10 +5,32 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "phaseflow"
 version = "0.1.0"
-description = "PhaseFlow models for peptide and protein LLPS prediction."
+description = "PhaseFlow: Multi-scale generative modeling and design of phase-separating peptides and proteins."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
+authors = [
+  { name = "GENTEL Lab, Shanghai Jiao Tong University" },
+]
+keywords = [
+  "liquid-liquid-phase-separation",
+  "llps",
+  "protein-design",
+  "peptide-design",
+  "flow-matching",
+  "bioinformatics",
+  "pytorch",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
 dependencies = [
   "torch>=2.0.0",
   "numpy>=1.21.0",
@@ -21,7 +43,17 @@ dependencies = [
   "torchdiffeq",
   "pot>=0.9.0",
   "matplotlib>=3.5.0",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.23",
 ]
+
+[project.urls]
+Homepage = "https://phaseflow.bio"
+Repository = "https://github.com/GENTEL-lab/PhaseFlow"
+Models = "https://huggingface.co/GENTEL-Lab/PhaseFlow"
+
+[project.scripts]
+phaseflow-predict = "phaseflow.peptide.cli:main"
 
 [project.optional-dependencies]
 protein = [
@@ -32,6 +64,7 @@ protein = [
   "scikit-learn>=1.3",
   "biopython>=1.81",
   "h5py>=3.10",
+  "openpyxl>=3.1",
   "pyyaml>=6.0",
   "tqdm>=4.66",
   "einops>=0.7",

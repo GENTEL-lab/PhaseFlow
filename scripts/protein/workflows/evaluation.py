@@ -176,7 +176,7 @@ import torch.nn.functional as F
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PHASEFLOW_ROOT = PROJECT_ROOT
-DEFAULT_PHASEFLOW_CHECKPOINT = PROJECT_ROOT / "artifacts" / "models" / "peptide" / "best_model.pt"
+DEFAULT_PHASEFLOW_CHECKPOINT = PROJECT_ROOT / "artifacts" / "models" / "peptide_seq2phase"
 DEFAULT_PHASEFLOW_PYTHON = Path(sys.executable)
 
 # These bounds match the PhaseFlow website scan endpoint and the local benchmark wrapper.
@@ -229,34 +229,15 @@ class PhaseFlowWindowScorer:
         checkpoint = Path(config.checkpoint)
         if not root.exists():
             raise FileNotFoundError(f"Missing PhaseFlow root: {root}")
-        if not checkpoint.exists():
-            raise FileNotFoundError(f"Missing PhaseFlow checkpoint: {checkpoint}")
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
 
-        from phaseflow import PhaseFlow
-        from phaseflow.peptide.tokenizer import AminoAcidTokenizer
+        from phaseflow import AminoAcidTokenizer, load_peptide_model
 
         self.device = resolve_torch_device(config.device)
         patch_phaseflow_cuda_attention(self.device)
-        payload = torch.load(checkpoint, map_location=self.device, weights_only=False)
-        cfg = payload["config"]["model"]
-        self.model = PhaseFlow(
-            dim=cfg["dim"],
-            depth=cfg["depth"],
-            heads=cfg["heads"],
-            dim_head=cfg["dim_head"],
-            vocab_size=cfg["vocab_size"],
-            phase_dim=cfg["phase_dim"],
-            max_seq_len=cfg["max_seq_len"],
-            dropout=0.0,
-            use_set_encoder=cfg.get("use_set_encoder", False),
-            diffusion_type=cfg.get("diffusion_type", "flow_matching"),
-            num_timesteps=cfg.get("num_timesteps", 1000),
-            beta_schedule=cfg.get("beta_schedule", "cosine"),
-        )
-        self.model.load_state_dict(payload["model_state_dict"], strict=False)
-        self.model.to(self.device).eval()
+        ckpt_target: str | Path = checkpoint if checkpoint.exists() else str(config.checkpoint)
+        self.model, _ = load_peptide_model(ckpt_target, device=self.device, strict=True)
         self.tokenizer = AminoAcidTokenizer()
 
     def score_sequence(self, sequence: str) -> tuple[np.ndarray, tuple[int, ...]]:

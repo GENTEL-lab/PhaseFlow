@@ -13,12 +13,13 @@
 ## Source Map
 
 ```text
-phaseflow/
+phaseflow/peptide/
   tokenizer.py                 Amino-acid tokenization
   data.py                      Peptide dataset and dataloaders
-  model.py                     Bidirectional peptide model
+  model.py                     Bidirectional peptide model (PhaseFlow)
   transformer.py               Transformer implementation
-  utils.py                     Configuration, checkpoints, metrics, and utilities
+  utils.py                     Configuration, safetensors/checkpoint loading, metrics, utilities
+  cli.py                       Installed CLI entry point (phaseflow-predict)
 
 configs/peptide/              Canonical peptide configurations
 scripts/peptide/workflows/    Training, prediction, generation, and evaluation tools
